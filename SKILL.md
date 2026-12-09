@@ -43,10 +43,11 @@ It prints `{"url":...,"id":...,"character":...}` (keyed by moment for a list), p
 - Load the widget tools (`mcp__visualize__read_me`, `mcp__visualize__show_widget`) in the same ToolSearch call as the other tools the task needs. Call read_me once per chat, silently, alongside the first real work call.
 - Run the picker in the same parallel batch as the first real work call, never as a step of its own. Send the start sprite with the next real work call. No real work call to ride with means no start sprite.
 - The end sprite goes AFTER the reply, never on top of it:
-  - Where text written before a tool call shows in full (claude.ai): write the reply, then call the widget last, and write nothing after it.
+  - Where text written before a tool call shows in full (claude.ai): write the reply, then call the widget last, and write nothing after it. If you can't tell which surface you are on, treat it as collapsed (below): that layout is safe on both.
   - Where text between tool calls is collapsed (the Cowork desktop app):
     - Right after the start sprite, send a one-line progress note with SendUserMessage, so the two sprites never stack. No note to send means no start sprite.
     - Real work: send the reply with SendUserMessage, then the end sprite, then the pick's `phrase` as the final text (a fresh line in the same spirit is fine; never the one used just before).
+    - **Ending with a question (`your-turn`): the question itself is the final text, never the phrase.** Text written before the sprite call collapses, so a question placed there is swallowed and the user sees only "Your decision." Put any explanation in the SendUserMessage reply (or in the text before the sprite), show the sprite, then end with the actual question, word for word, in its own paragraph. The `your-turn` phrase is dropped. This applies to every approval ask, confirmation or choice the user has to answer.
     - Quick tasks (a reply of a few lines): the end sprite, then the reply as the final text.
 - Widget code, nothing else in it:
 
